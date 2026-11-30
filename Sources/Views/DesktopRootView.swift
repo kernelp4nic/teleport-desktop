@@ -51,12 +51,13 @@ struct DesktopRootView: View {
   @State private var commandStore = NodeCommandStore()
   @State private var isRunCommandPresented = false
   @State private var isNotesPresented = false
+  @State private var columnVisibility: NavigationSplitViewVisibility = .all
   @State private var commandTargetIDs = Set<String>()
 
   private static let allGroups = "__all_groups__"
 
   var body: some View {
-    NavigationSplitView {
+    NavigationSplitView(columnVisibility: $columnVisibility) {
       sidebar
         .navigationSplitViewColumnWidth(min: 320, ideal: 360)
     } detail: {
@@ -173,6 +174,10 @@ struct DesktopRootView: View {
       syncSidebarSelectionToActiveTab()
       reconcileSelection()
       requestTerminalFocus()
+    }
+    .onReceive(NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)) { _ in
+      // Don't leave sessions open on the servers when the app quits.
+      tabStore.tabs.forEach { $0.terminalStore.terminalController.terminate() }
     }
     .sheet(isPresented: $isLoginSheetPresented, onDismiss: loginSheetDismissed) {
       TeleportLoginSheet(store: store, settings: settings)
@@ -1253,6 +1258,8 @@ struct DesktopRootView: View {
       presentLoginSheet()
     case .collapseGroups:
       toggleAllSections()
+    case .toggleServers:
+      columnVisibility = columnVisibility == .detailOnly ? .all : .detailOnly
     case .find:
       showTerminalSearch()
     case .findNext:
@@ -1286,7 +1293,7 @@ struct DesktopRootView: View {
 
   private func isAvailable(_ action: DesktopAction) -> Bool {
     switch action {
-    case .commandPalette, .newTab, .refreshServers, .login, .collapseGroups, .runCommand:
+    case .commandPalette, .newTab, .refreshServers, .login, .collapseGroups, .toggleServers, .runCommand:
       return true
     case .find, .findNext, .findPrevious, .closeTab, .previousTab, .nextTab, .moveTabLeft, .moveTabRight:
       return activeTab != nil

@@ -43,6 +43,8 @@ final class DesktopTabStore {
       return false
     }
 
+    // Kill the tsh/ssh process so the session doesn't stay open on the server.
+    tabs[index].terminalStore.terminalController.terminate()
     tabs.remove(at: index)
 
     if selectedTabID == id {

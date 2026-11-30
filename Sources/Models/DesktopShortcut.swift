@@ -56,7 +56,7 @@ struct DesktopShortcut: Codable, Equatable {
 
 enum DesktopAction: String, CaseIterable, Identifiable {
   case commandPalette
-  case refreshServers, login, collapseGroups
+  case refreshServers, login, collapseGroups, toggleServers
   case find, findNext, findPrevious
   case newTab, closeTab, previousTab, nextTab, moveTabLeft, moveTabRight
   case uploadFiles, downloadFile
@@ -70,6 +70,7 @@ enum DesktopAction: String, CaseIterable, Identifiable {
     case .refreshServers: return "Refresh Servers"
     case .login: return "Log in to Teleport"
     case .collapseGroups: return "Collapse or Expand Groups"
+    case .toggleServers: return "Show or Hide Servers"
     case .find: return "Find in Terminal"
     case .findNext: return "Find Next"
     case .findPrevious: return "Find Previous"
@@ -91,6 +92,7 @@ enum DesktopAction: String, CaseIterable, Identifiable {
     case .refreshServers: return "arrow.clockwise"
     case .login: return "person.badge.key"
     case .collapseGroups: return "rectangle.compress.vertical"
+    case .toggleServers: return "sidebar.left"
     case .find: return "magnifyingglass"
     case .findNext: return "chevron.down"
     case .findPrevious: return "chevron.up"
@@ -112,6 +114,7 @@ enum DesktopAction: String, CaseIterable, Identifiable {
 
     switch self {
     case .commandPalette: return DesktopShortcut(key: "p", flags: [.command, .shift])
+    case .toggleServers: return DesktopShortcut(key: "s", flags: [.command, .option])
     case .find: return DesktopShortcut(key: "f", flags: .command)
     case .findNext: return DesktopShortcut(key: "g", flags: .command)
     case .findPrevious: return DesktopShortcut(key: "g", flags: [.command, .shift])
