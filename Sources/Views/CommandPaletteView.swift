@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 struct CommandPaletteItem: Identifiable {
@@ -94,7 +95,10 @@ struct CommandPaletteView: View {
       .padding(.top, 80)
     }
     .onAppear {
-      isFieldFocused = true
+      // Release the terminal's first responder, then focus the field on the next tick;
+      // otherwise AppKit's key-view loop lands on a toolbar button instead.
+      NSApp.keyWindow?.makeFirstResponder(nil)
+      DispatchQueue.main.async { isFieldFocused = true }
     }
     .onChange(of: query) {
       highlightedIndex = 0
