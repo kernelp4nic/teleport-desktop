@@ -201,6 +201,32 @@ final class ObservedLocalProcessTerminalView: LocalProcessTerminalView {
     localEchoPredictor.reset()
   }
 
+  // SwiftTerm only maps Ctrl+←/→; Ctrl+↑/↓ would reach tmux (prefix + Ctrl+↑/↓ resizes panes) as garbage.
+  override func performKeyEquivalent(with event: NSEvent) -> Bool {
+    guard window?.firstResponder === self else {
+      return super.performKeyEquivalent(with: event)
+    }
+
+    let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+    if flags.contains(.control), flags.isDisjoint(with: [.command, .option]),
+       terminal.keyboardEnhancementFlags.isEmpty,
+       let scalar = event.charactersIgnoringModifiers?.unicodeScalars.first {
+      let modifier = flags.contains(.shift) ? "6" : "5"
+      switch Int(scalar.value) {
+      case NSUpArrowFunctionKey:
+        send(Array("\u{1b}[1;\(modifier)A".utf8))
+        return true
+      case NSDownArrowFunctionKey:
+        send(Array("\u{1b}[1;\(modifier)B".utf8))
+        return true
+      default:
+        break
+      }
+    }
+
+    return super.performKeyEquivalent(with: event)
+  }
+
   override func send(source: TerminalView, data: ArraySlice<UInt8>) {
     if localEchoEnabled {
       let update = localEchoPredictor.userInput(data)
